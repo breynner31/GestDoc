@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Búsqueda - GestDoc{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h4 class="mb-0"><i class="fas fa-search"></i> Buscar Documentos</h4>
+    </div>
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('search.search') }}">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="q" class="form-label">Término de búsqueda</label>
+                    <input type="text" class="form-control" id="q" name="q" 
+                           value="{{ query }}" placeholder="Nombre o descripción">
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="tags" class="form-label">Etiquetas</label>
+                    <input type="text" class="form-control" id="tags" name="tags" 
+                           value="{{ tags }}" placeholder="Separadas por comas">
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="type" class="form-label">Tipo de archivo</label>
+                    <select class="form-select" id="type" name="type">
+                        <option value="">Todos</option>
+                        {% for file_type in available_types %}
+                            <option value="{{ file_type }}" {% if file_type == file_type %}selected{% endif %}>
+                                {{ file_type.upper() }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Buscar
+                </button>
+                <a href="{{ url_for('search.search') }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Limpiar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if query or tags or file_type %}
+    <div class="alert alert-info">
+        <strong>Resultados:</strong> {{ pagination.total }} documento(s) encontrado(s)
+    </div>
+{% endif %}
+
+{% if documents %}
+    <div class="row">
+        {% for doc in documents %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title text-truncate" title="{{ doc.original_filename }}">
+                            <i class="fas {{ doc.file_type | file_icon }}"></i>
+                            {{ doc.original_filename }}
+                        </h5>
+                        
+                        {% if doc.description %}
+                            <p class="card-text text-muted small">
+                                {{ doc.description[:100] }}{% if doc.description|length > 100 %}...{% endif %}
+                            </p>
+                        {% endif %}
+
+                        <div class="mb-2">
+                            {% for tag in doc.tags %}
+                                <span class="badge me-1" style="background-color: {{ tag.color }}">
+                                    {{ tag.name }}
+                                </span>
+                            {% endfor %}
+                        </div>
+
+                        <div class="small text-muted mb-3">
+                            <i class="fas fa-calendar"></i> {{ doc.upload_date.strftime('%d/%m/%Y') }}
+                            <br>
+                            <i class="fas fa-hdd"></i> {{ doc.file_size | file_size }}
+                        </div>
+
+                        <div class="btn-group w-100" role="group">
+                            <a href="{{ url_for('documents.view_document', document_id=doc.id) }}" 
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{{ url_for('documents.download_document', document_id=doc.id) }}" 
+                               class="btn btn-sm btn-outline-success">
+                                <i class="fas fa-download"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Paginación -->
+    {% if pagination.pages > 1 %}
+        <nav aria-label="Paginación de resultados">
+            <ul class="pagination justify-content-center">
+                <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('search.search', q=query, tags=tags, type=file_type, page=pagination.prev_num) if pagination.has_prev else '#' }}">
+                        Anterior
+                    </a>
+                </li>
+                
+                {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                    {% if page_num %}
+                        <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                            <a class="page-link" href="{{ url_for('search.search', q=query, tags=tags, type=file_type, page=page_num) }}">
+                                {{ page_num }}
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                {% endfor %}
+                
+                <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('search.search', q=query, tags=tags, type=file_type, page=pagination.next_num) if pagination.has_next else '#' }}">
+                        Siguiente
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-search fa-5x text-muted mb-3"></i>
+        <h4>No se encontraron resultados</h4>
+        <p class="text-muted">Intenta con otros términos de búsqueda</p>
+    </div>
+{% endif %}
+{% endblock %}

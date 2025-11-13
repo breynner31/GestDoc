@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Etiquetas - GestDoc{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-tags"></i> Etiquetas</h2>
+    <a href="{{ url_for('tags.create_tag') }}" class="btn btn-success">
+        <i class="fas fa-plus"></i> Nueva Etiqueta
+    </a>
+</div>
+
+{% if tags %}
+    <div class="row">
+        {% for tag in tags %}
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="mb-0">
+                                <span class="badge" style="background-color: {{ tag.color }}; font-size: 1.2rem;">
+                                    {{ tag.name }}
+                                </span>
+                            </h5>
+                            <span class="text-muted">{{ tag.documents|length }} docs</span>
+                        </div>
+                        
+                        <div class="btn-group w-100 mt-2" role="group">
+                            <a href="{{ url_for('tags.view_tag', tag_id=tag.id) }}" 
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{{ url_for('search.search', tags=tag.name) }}" 
+                               class="btn btn-sm btn-outline-info">
+                                <i class="fas fa-search"></i>
+                            </a>
+                            <a href="{{ url_for('tags.edit_tag', tag_id=tag.id) }}" 
+                               class="btn btn-sm btn-outline-warning">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-tags fa-5x text-muted mb-3"></i>
+        <h4>No hay etiquetas</h4>
+        <p class="text-muted">Crea tu primera etiqueta para organizar documentos</p>
+        <a href="{{ url_for('tags.create_tag') }}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Nueva Etiqueta
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

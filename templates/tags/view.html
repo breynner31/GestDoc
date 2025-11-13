@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tag.name }} - GestDoc{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header" style="background-color: {{ tag.color }}; color: white;">
+                <h4 class="mb-0">
+                    <i class="fas fa-tag"></i> {{ tag.name }}
+                </h4>
+            </div>
+            <div class="card-body">
+                <p><strong>Documentos asociados:</strong> {{ tag.documents|length }}</p>
+                <p><strong>Creada:</strong> {{ tag.created_date.strftime('%d/%m/%Y %H:%M') }}</p>
+                
+                {% if tag.documents %}
+                    <hr>
+                    <h5>Documentos</h5>
+                    <div class="list-group">
+                        {% for doc in tag.documents %}
+                            <a href="{{ url_for('documents.view_document', document_id=doc.id) }}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">
+                                        <i class="fas {{ doc.file_type | file_icon }}"></i>
+                                        {{ doc.original_filename }}
+                                    </h6>
+                                    <small>{{ doc.upload_date.strftime('%d/%m/%Y') }}</small>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Acciones</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('tags.edit_tag', tag_id=tag.id) }}" 
+                       class="btn btn-warning">
+                        <i class="fas fa-edit"></i> Editar
+                    </a>
+                    
+                    <a href="{{ url_for('search.search', tags=tag.name) }}" 
+                       class="btn btn-info">
+                        <i class="fas fa-search"></i> Buscar Documentos
+                    </a>
+                    
+                    <form method="POST" action="{{ url_for('tags.delete_tag', tag_id=tag.id) }}" 
+                          onsubmit="return confirm('¿Estás seguro de eliminar esta etiqueta?');">
+                        <button type="submit" class="btn btn-danger w-100">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                    </form>
+                    
+                    <a href="{{ url_for('tags.list_tags') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Volver
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

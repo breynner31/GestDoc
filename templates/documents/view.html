@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}{{ document.original_filename }} - GestDoc{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas {{ document.file_type | file_icon }}"></i>
+                    {{ document.original_filename }}
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if document.description %}
+                    <h5>Descripción</h5>
+                    <p>{{ document.description }}</p>
+                    <hr>
+                {% endif %}
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Tipo:</strong> {{ document.file_type.upper() }}</p>
+                        <p><strong>Tamaño:</strong> {{ document.file_size | file_size }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Subido:</strong> {{ document.upload_date.strftime('%d/%m/%Y %H:%M') }}</p>
+                        <p><strong>Modificado:</strong> {{ document.modified_date.strftime('%d/%m/%Y %H:%M') }}</p>
+                    </div>
+                </div>
+
+                {% if document.tags %}
+                    <hr>
+                    <h5>Etiquetas</h5>
+                    <div class="mb-3">
+                        {% for tag in document.tags %}
+                            <a href="{{ url_for('search.search', tags=tag.name) }}" 
+                               class="badge text-decoration-none me-1" 
+                               style="background-color: {{ tag.color }}; font-size: 1rem; padding: 0.5rem;">
+                                {{ tag.name }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <hr>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('documents.download_document', document_id=document.id) }}" 
+                       class="btn btn-success btn-lg">
+                        <i class="fas fa-download"></i> Descargar Documento
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">Acciones</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('documents.edit_document', document_id=document.id) }}" 
+                       class="btn btn-warning">
+                        <i class="fas fa-edit"></i> Editar
+                    </a>
+                    
+                    <form method="POST" action="{{ url_for('documents.delete_document', document_id=document.id) }}" 
+                          onsubmit="return confirm('¿Estás seguro de eliminar este documento?');">
+                        <button type="submit" class="btn btn-danger w-100">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                    </form>
+                    
+                    <a href="{{ url_for('documents.list_documents') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Volver
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Información</h5>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted mb-1">Nombre interno:</p>
+                <p class="small">{{ document.filename }}</p>
+                
+                <p class="small text-muted mb-1 mt-3">Ruta:</p>
+                <p class="small text-break">{{ document.file_path }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

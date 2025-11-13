@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva Etiqueta - GestDoc{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="fas fa-tag"></i> Nueva Etiqueta</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Nombre *</label>
+                        <input type="text" class="form-control" id="name" name="name" required
+                               placeholder="Ej: Facturas, Contratos, 2025">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="color" class="form-label">Color</label>
+                        <input type="color" class="form-control form-control-color" 
+                               id="color" name="color" value="#6c757d">
+                        <div class="form-text">Selecciona un color para identificar la etiqueta</div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> Crear Etiqueta
+                        </button>
+                        <a href="{{ url_for('tags.list_tags') }}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

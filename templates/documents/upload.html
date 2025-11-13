@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Subir Documento - GestDoc{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-upload"></i> Subir Nuevo Documento</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="file" class="form-label">Archivo *</label>
+                        <input type="file" class="form-control" id="file" name="file" required>
+                        <div class="form-text">Formatos permitidos: PDF, DOCX, DOC, TXT, XLSX, XLS (máx. 16MB)</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="description" name="description" 
+                                  rows="4" placeholder="Describe brevemente el contenido del documento"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="tags" class="form-label">Etiquetas</label>
+                        <input type="text" class="form-control" id="tags" name="tags" 
+                               placeholder="Separadas por comas: factura, contrato, 2025">
+                        <div class="form-text">Escribe las etiquetas separadas por comas</div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-upload"></i> Subir Documento
+                        </button>
+                        <a href="{{ url_for('documents.list_documents') }}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Vista previa del archivo seleccionado
+    document.getElementById('file').addEventListener('change', function(e) {
+        const fileName = e.target.files[0]?.name;
+        if (fileName) {
+            console.log('Archivo seleccionado:', fileName);
+        }
+    });
+</script>
+{% endblock %}
